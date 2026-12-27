@@ -61,10 +61,10 @@ p<-DotPlot(
 )  +
   theme(
     axis.text.x = element_text(
-      size = 8,       # X轴标签字体大小
-      angle = 45,      # 旋转角度
-      hjust = 1,       # 水平对齐
-      vjust = 1        # 垂直对齐
+      size = 8,       
+      angle = 45,     
+      hjust = 1,       
+      vjust = 1     
     ),
     axis.text.y = element_text( size = 8),
     legend.text = element_text(size = 8),
