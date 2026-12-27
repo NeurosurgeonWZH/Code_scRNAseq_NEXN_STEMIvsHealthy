@@ -1,0 +1,176 @@
+library(Seurat)
+library(Matrix)
+library(data.table)
+library(ggplot2)
+
+# Download public available data from https://www.eqtlgen.org/sc/datasets/blokland2024-dataset.html 
+
+# Reading data
+data_dir <- "......"
+setwd(data_dir)
+
+counts <- ReadMtx(
+  mtx      = "matrix.mtx.gz",
+  cells    = "barcodes.tsv.gz",
+  features = "features.tsv.gz",
+  feature.column = 1  
+)
+
+meta <- fread("metadata.tsv.gz", header = TRUE, data.table = FALSE)
+
+rownames(meta) <- meta$bc
+common <- intersect(colnames(counts), rownames(meta))
+counts <- counts[, common]
+meta   <- meta[common, ]
+
+# Create Seurat object
+seu <- CreateSeuratObject(
+  counts    = counts,
+  meta.data = meta,
+  project   = "STEMI"
+)
+
+# Data processing
+seu <- NormalizeData(seu)
+seu <- FindVariableFeatures(seu, nfeatures = 2000)
+seu <- ScaleData(seu)
+seu <- RunPCA(seu, npcs = 30)
+seu <- RunUMAP(seu, dims = 1:30)   
+
+# Figure 1A
+DimPlot(
+  seu,
+  reduction = "umap",
+  group.by  = "cell_type_lowerres",
+  label     = TRUE,
+  repel     = TRUE
+)
+
+# Figure 1B
+markers_fig1B <- c("NEXN","PF4","PPBP","TUBB1","GP9","ITGA2B","GP1BA","ITGB3","SELP")
+
+p<-DotPlot(
+  object = seu,
+  features = markers_fig1B,
+  group.by  = "cell_type_lowerres",
+  cols = c("lightgrey","#7A4FA0"),
+  dot.scale = 6,
+  col.min = -2.5,
+  col.max = 2.5
+)  +
+  theme(
+    axis.text.x = element_text(
+      size = 8,       # X轴标签字体大小
+      angle = 45,      # 旋转角度
+      hjust = 1,       # 水平对齐
+      vjust = 1        # 垂直对齐
+    ),
+    axis.text.y = element_text( size = 8),
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8)
+  )
+p + scale_color_gradientn(
+  colors = c("lightgrey", "#E8DFF0", "#7A4FA0"),
+  limits = c(-2.5, 2.5),
+)
+
+# Figure 1C 
+Idents(seu) <- "cell_type_lowerres"
+plt <- subset(seu, subset = cell_type_lowerres == "platelet")
+DefaultAssay(plt) <- "RNA"
+
+plt <- NormalizeData(plt)
+plt <- FindVariableFeatures(plt)
+plt <- ScaleData(plt)
+
+plt <- RunPCA(plt, npcs = 8)
+plt <- FindNeighbors(plt, dims = 1:8)
+plt <- FindClusters(plt, resolution = 0.1)
+plt <- RunUMAP(plt, dims = 1:8)
+
+p<-FeaturePlot(
+  plt,
+  features = c("NEXN","PPBP","PF4","ITGA2B"),
+  reduction = "umap",
+  cols = c("lightgrey", "#7A4FA0"),
+  ncol = 4
+)
+
+
+# Figure 1D
+id <- as.character(seu$orig.ident)
+seu$group <- ifelse(
+  grepl("hc", id, ignore.case = TRUE), "Healthy",
+  ifelse(grepl("stemi", id, ignore.case = TRUE), "STEMI", NA)
+)
+
+p<-VlnPlot(
+  seu,
+  features = "NEXN",
+  group.by = "cell_type_lowerres",
+  split.by = "group",
+  pt.size = 0
+)
+
+# Figure 1E
+p<- DotPlot(
+  object = seu,
+  features = "NEXN",
+  group.by  = "cell_type_lowerres",
+  cols = c("lightgrey","#7A4FA0"),
+  dot.scale = 6,
+  col.min = -2.5,
+  col.max = 2.5,
+  split.by = "group"
+)  
+
+# Figure S1A
+markers_figs1a <- c("PF4","PPBP","TUBB1","GP9","ITGA2B","GP1BA","ITGB3",
+                  "MPL","VWF","ITGAM","FUT4","CSF3R","FPR1","S100A12",
+                  "CD14","MME","CD3E","CD4","CD8A","CD8B","RORC","FOXP3",
+                  "CD19","MS4A1","PTPRC")
+p<-DotPlot(
+  object = seu,
+  features = markers_figs1a,
+  group.by  = "cell_type_lowerres",
+  dot.scale = 6,
+  col.min = -2.5,
+  col.max = 2.5
+)  +
+  theme(
+    axis.text.x = element_text(
+      size = 8,     
+      angle = 45,      
+      hjust = 1,       
+      vjust = 1        
+    ),
+    axis.text.y = element_text( size = 8),
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8)
+  )
+
+p + scale_color_gradientn(
+  colors = c("lightgrey", "#E8DFF0", "#7A4FA0"),
+  limits = c(-2.5, 2.5)
+)
+
+# Fig 1SB
+markers_figs1b <- c(
+  "PF4","PPBP","GP9",
+  "MPL","VWF",
+  "ITGAM","FUT4","FPR1",
+  "MME",
+  "CD14",
+  "CD19",
+  "CD4", "CD8A", "CD8B", "RORC", "FOXP3"
+)
+
+p<-FeaturePlot(
+  plt,
+  features = markers_final,  
+  reduction = "umap",
+  label = FALSE,
+  pt.size = 0.4,
+  ncol = 4,
+) 
+
