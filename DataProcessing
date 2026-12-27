@@ -4,7 +4,6 @@ library(data.table)
 library(ggplot2)
 
 # Download public available data from https://www.eqtlgen.org/sc/datasets/blokland2024-dataset.html 
-
 # Reading data
 data_dir <- "......"
 setwd(data_dir)
@@ -37,6 +36,7 @@ seu <- ScaleData(seu)
 seu <- RunPCA(seu, npcs = 30)
 seu <- RunUMAP(seu, dims = 1:30)   
 
+# =================================================
 # Figure 1A
 DimPlot(
   seu,
@@ -46,6 +46,7 @@ DimPlot(
   repel     = TRUE
 )
 
+# =================================================
 # Figure 1B
 markers_fig1B <- c("NEXN","PF4","PPBP","TUBB1","GP9","ITGA2B","GP1BA","ITGB3","SELP")
 
@@ -74,6 +75,7 @@ p + scale_color_gradientn(
   limits = c(-2.5, 2.5),
 )
 
+# =================================================
 # Figure 1C 
 Idents(seu) <- "cell_type_lowerres"
 plt <- subset(seu, subset = cell_type_lowerres == "platelet")
@@ -96,7 +98,7 @@ p<-FeaturePlot(
   ncol = 4
 )
 
-
+# =================================================
 # Figure 1D
 id <- as.character(seu$orig.ident)
 seu$group <- ifelse(
@@ -112,6 +114,7 @@ p<-VlnPlot(
   pt.size = 0
 )
 
+# =================================================
 # Figure 1E
 p<- DotPlot(
   object = seu,
@@ -124,6 +127,7 @@ p<- DotPlot(
   split.by = "group"
 )  
 
+# =================================================
 # Figure S1A
 markers_figs1a <- c("PF4","PPBP","TUBB1","GP9","ITGA2B","GP1BA","ITGB3",
                   "MPL","VWF","ITGAM","FUT4","CSF3R","FPR1","S100A12",
@@ -154,6 +158,7 @@ p + scale_color_gradientn(
   limits = c(-2.5, 2.5)
 )
 
+# =================================================
 # Fig 1SB
 markers_figs1b <- c(
   "PF4","PPBP","GP9",
