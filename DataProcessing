@@ -4,6 +4,10 @@ library(data.table)
 library(ggplot2)
 
 # Download public available data from https://www.eqtlgen.org/sc/datasets/blokland2024-dataset.html 
+# QC-ed raw gene expression counts (mtx format)
+# QC-ed barcodes
+# metadata (including sample assignments, conditions and cell type assignments) for QC-ed barcodes
+
 # Reading data
 data_dir <- "......"
 setwd(data_dir)
